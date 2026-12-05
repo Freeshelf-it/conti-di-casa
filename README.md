@@ -20,7 +20,7 @@ Fa parte di [FreeShelf](https://freeshelf-it.github.io/), la raccolta di program
 
 ## Privacy
 
-I conti restano nel browser del tuo dispositivo. Non c'è nessun server, nessun account, nessun cookie e nessun tracciamento. Il link di condivisione contiene i dati del gruppo dopo il simbolo `#`, che i browser non inviano al server.
+I conti restano nel browser del tuo dispositivo. Non c'è nessun server, nessun account, nessun cookie; solo un conteggio anonimo di visite e utilizzi. Il link di condivisione contiene i dati del gruppo dopo il simbolo `#`, che i browser non inviano al server.
 
 ## Come funziona dentro
 

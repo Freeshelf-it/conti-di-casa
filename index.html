@@ -1542,5 +1542,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 /* per i test automatici */
 window.__conti = { stato: () => stato, calcolaSaldi, mettiInPari, dividiPerPesi, leggiImporto, creaLink, leggiLink, unisci, quote, generaRicorrenti, aggiungiMesi };
 </script>
+<!-- Contatore anonimo di FreeShelf: solo visite e utilizzi, niente cookie né dati personali (vedi https://freeshelf-it.github.io/conta.js) -->
+<script src="/conta.js" data-app="conti-di-casa" defer></script>
 </body>
 </html>
