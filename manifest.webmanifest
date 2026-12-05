@@ -1,0 +1,16 @@
+{
+  "name": "Conti di Casa",
+  "short_name": "Conti di Casa",
+  "description": "Dividi le spese con coinquilini, famiglia e amici. Gratis, senza account.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfcfe",
+  "theme_color": "#1c3f94",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

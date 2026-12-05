@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conti di Casa – Dividi le spese con coinquilini, famiglia e amici, gratis</title>
+<meta name="description" content="Segna chi ha pagato cosa e scopri subito chi deve quanto a chi. Parti uguali o diverse, spese che si ripetono ogni mese, condivisione con un link. Gratis, senza account e senza pubblicità.">
+<meta name="theme-color" content="#1c3f94">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Conti di Casa – chi ha pagato cosa, chi deve quanto">
+<meta property="og:description" content="Dividi le spese di casa, del viaggio o della cena. Gratis, senza account, senza pubblicità.">
+<meta property="og:image" content="https://freeshelf-it.github.io/conti-di-casa/anteprima.jpg">
+<meta property="og:url" content="https://freeshelf-it.github.io/conti-di-casa/">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Conti di Casa – chi ha pagato cosa, chi deve quanto">
+<meta name="twitter:description" content="Dividi le spese di casa, del viaggio o della cena. Gratis, senza account, senza pubblicità.">
+<meta name="twitter:image" content="https://freeshelf-it.github.io/conti-di-casa/anteprima.jpg">
+<style>
+@font-face { font-family: "Kalam"; src: url("vendor/font/kalam-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Kalam"; src: url("vendor/font/kalam-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("vendor/font/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("vendor/font/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --carta: #fbfcfe;
+  --quadretto: #dde7f3;
+  --margine: #f0a3a3;
+  --inchiostro: #1c3f94;
+  --inchiostro-scuro: #142d6b;
+  --inchiostro-chiaro: #e6ecf8;
+  --rosso: #c8102e;
+  --rosso-chiaro: #fbe7ea;
+  --matita: #5b6270;
+  --bordo: #cfd8e6;
+  --postit: #ffe878;
+  --postit-ombra: #e3c94a;
+  --testo: #1a1d24;
+  --bianco: #ffffff;
+  --mano: "Kalam", "Segoe Print", "Comic Neue", cursive;
+  --corpo: "Atkinson", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  overflow-x: clip;
+  margin: 0; color: var(--testo); font: 17px/1.5 var(--corpo);
+  background-color: var(--carta);
+  background-image:
+    linear-gradient(var(--quadretto) 1px, transparent 1px),
+    linear-gradient(90deg, var(--quadretto) 1px, transparent 1px);
+  background-size: 24px 24px;
+  min-height: 100vh;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--inchiostro); outline-offset: 2px; border-radius: 6px; }
+.nascosto { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mano { font-family: var(--mano); }
+
+/* ---------- pulsanti ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45em;
+  border: 2px solid var(--inchiostro); background: var(--inchiostro); color: var(--bianco);
+  padding: .6em 1.1em; border-radius: 10px; font-weight: 700; text-decoration: none; line-height: 1.2;
+  min-height: 46px;
+}
+.btn:hover { background: var(--inchiostro-scuro); border-color: var(--inchiostro-scuro); }
+.btn.secondario { background: var(--bianco); color: var(--inchiostro); }
+.btn.secondario:hover { background: var(--inchiostro-chiaro); }
+.btn.piatto { background: transparent; border-color: transparent; color: var(--inchiostro); padding-inline: .6em; }
+.btn.piatto:hover { background: var(--inchiostro-chiaro); }
+.btn.pericolo { background: var(--bianco); color: var(--rosso); border-color: var(--rosso); }
+.btn.pericolo:hover { background: var(--rosso-chiaro); }
+.btn.piccolo { min-height: 38px; padding: .35em .8em; font-size: .92rem; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ---------- benvenuto ---------- */
+#benvenuto { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+.bv-griglia { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; margin-top: 24px; }
+.marchio { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--inchiostro); }
+.marchio img { width: 34px; height: 34px; }
+.marchio a { color: var(--matita); font-weight: 400; font-size: .92rem; margin-left: auto; }
+#benvenuto h1 { font-family: var(--mano); font-weight: 700; color: var(--inchiostro); font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.02; margin: 0 0 .25em; }
+#benvenuto .sotto { font-size: 1.22rem; max-width: 34ch; margin: 0 0 1.2em; }
+.punti { list-style: none; padding: 0; margin: 0 0 1.6em; display: grid; gap: .55em; }
+.punti li { padding-left: 1.7em; position: relative; }
+.punti li::before { content: "✓"; position: absolute; left: 0; top: -.05em; font-family: var(--mano); font-weight: 700; color: var(--inchiostro); font-size: 1.25em; }
+.azioni { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.nota { color: var(--matita); font-size: .92rem; margin-top: 1.2em; max-width: 46ch; }
+
+.postit {
+  background: var(--postit); color: #2a2a1e; padding: 22px 24px 26px; position: relative;
+  box-shadow: 0 1px 0 var(--postit-ombra), 0 14px 22px -12px rgba(80, 64, 0, .45);
+  border-bottom-right-radius: 26px 6px;
+}
+.postit::before { /* nastro adesivo */
+  content: ""; position: absolute; top: -12px; left: 50%; width: 92px; height: 24px; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(255, 255, 255, .55); border: 1px solid rgba(0, 0, 0, .05);
+}
+.postit h2, .postit h3 { font-family: var(--mano); font-weight: 700; margin: 0 0 .3em; font-size: 1.5rem; line-height: 1.15; }
+.bv-postit { transform: rotate(2deg); max-width: 380px; justify-self: center; width: 100%; }
+.debito { display: flex; align-items: baseline; gap: .4em; font-family: var(--mano); font-size: 1.45rem; line-height: 1.3; padding: .2em 0; flex-wrap: wrap; }
+.debito .freccia { color: var(--rosso); }
+.debito .quanto { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.debito.fatto { color: rgba(42, 42, 30, .45); }
+.debito.fatto .testo-debito { text-decoration: line-through 2px var(--inchiostro); }
+.bv-postit .firma { font-family: var(--mano); font-size: 1.05rem; color: #6a6033; margin-top: .6em; }
+
+/* ---------- app ---------- */
+#app { max-width: 1180px; margin: 0 auto; padding: 0 16px 120px; }
+.testata {
+  display: flex; align-items: center; gap: 8px; padding: 14px 0 10px; position: sticky; top: 0; z-index: 5;
+  background: linear-gradient(var(--carta) 78%, rgba(251, 252, 254, 0));
+}
+.scegli-gruppo {
+  display: inline-flex; align-items: center; gap: .5em; border: 2px solid transparent; background: transparent; border-radius: 12px;
+  padding: .25em .55em; min-height: 48px; max-width: 62vw;
+}
+.scegli-gruppo:hover { background: var(--inchiostro-chiaro); }
+.scegli-gruppo .emoji { font-size: 1.6rem; }
+.scegli-gruppo .nome-gruppo { font-family: var(--mano); font-weight: 700; color: var(--inchiostro); font-size: 1.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scegli-gruppo .giu { color: var(--matita); }
+.testata .spazio { flex: 1; }
+
+.schede { display: none; gap: 4px; background: var(--bianco); border: 1.5px solid var(--bordo); border-radius: 12px; padding: 4px; margin: 4px 0 16px; }
+.schede button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: .5em .4em; font-weight: 700; color: var(--matita); min-height: 42px; }
+.schede button[aria-selected="true"] { background: var(--inchiostro); color: var(--bianco); }
+
+.colonne { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 28px; align-items: start; }
+.colonna-saldi { position: sticky; top: 78px; }
+.foglio {
+  background: var(--bianco); border: 1.5px solid var(--bordo); border-radius: 14px; padding: 18px 18px 20px; margin-bottom: 18px;
+}
+.foglio h2 { font-size: 1.05rem; margin: 0 0 .7em; color: var(--matita); font-weight: 700; display: flex; align-items: center; gap: .5em; }
+.foglio h2 .azione { margin-left: auto; }
+
+.titolone { margin: 0 0 14px; }
+.titolone .frase { font-family: var(--mano); font-weight: 700; font-size: 1.9rem; line-height: 1.15; color: var(--inchiostro); margin: 0; }
+.titolone .frase.deve { color: var(--rosso); }
+.titolone .dettaglio { color: var(--matita); margin: .2em 0 0; font-size: .95rem; }
+.chi-sei { display: inline-flex; align-items: center; gap: .4em; color: var(--matita); font-size: .92rem; }
+.chi-sei select { border: 1.5px solid var(--bordo); border-radius: 8px; padding: .2em .4em; background: var(--bianco); }
+
+.postit.pari { transform: rotate(-1.2deg); margin: 6px 4px 22px; }
+.postit.pari .vuoto { font-family: var(--mano); font-size: 1.35rem; margin: .2em 0 0; }
+.riga-debito { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; padding: .35em 0; border-bottom: 1px dashed rgba(90, 80, 20, .25); }
+.spunta-debito { width: 32px; height: 32px; border-radius: 7px; border: 2px solid rgba(42, 42, 30, .65); background: rgba(255, 255, 255, .55); color: transparent; font-family: var(--mano); font-weight: 700; font-size: 1.35rem; line-height: 1; display: grid; place-items: center; padding: 0; }
+.spunta-debito:hover, .spunta-debito:focus-visible { color: rgba(28, 63, 148, .45); background: var(--bianco); }
+.riga-debito.barrando .spunta-debito { color: var(--inchiostro); }
+.postit .suggerimento { font-size: .88rem; color: #5f5630; margin: .5em 0 0; }
+.riga-debito:last-of-type { border-bottom: 0; }
+.riga-debito .debito { padding: 0; }
+.riga-debito.barrando .testo-debito, .riga-debito.barrando .quanto { background: linear-gradient(var(--inchiostro), var(--inchiostro)) left 55% / 0% 2.5px no-repeat; animation: barra .55s ease-out forwards; }
+@keyframes barra { to { background-size: 100% 2.5px; } }
+.postit .piede { display: flex; justify-content: flex-end; margin-top: 10px; }
+.postit .piede .btn { background: transparent; border-color: transparent; color: #4a4320; min-height: 36px; font-size: .92rem; }
+.postit .piede .btn:hover { background: rgba(255, 255, 255, .5); }
+
+.persone { display: grid; gap: 2px; }
+.persona { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: .55em 0; border-bottom: 1px solid var(--quadretto); }
+.persona:last-child { border-bottom: 0; }
+.persona .nome { font-weight: 700; }
+.persona .nome .tu { font-weight: 400; color: var(--matita); font-size: .9em; }
+.persona .netto { font-family: var(--mano); font-weight: 700; font-size: 1.3rem; text-align: right; color: var(--inchiostro); line-height: 1.2; }
+.persona .netto.meno { color: var(--rosso); }
+.persona .netto.zero { color: var(--matita); }
+.persona .sub { grid-column: 1 / -1; color: var(--matita); font-size: .88rem; }
+.totale-gruppo { display: flex; justify-content: space-between; align-items: baseline; margin-top: .6em; padding-top: .6em; border-top: 2px solid var(--testo); }
+.totale-gruppo .mano { font-size: 1.4rem; font-weight: 700; }
+
+.barra-spese { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.cerca { flex: 1; min-width: 180px; position: relative; }
+.cerca input { width: 100%; border: 1.5px solid var(--bordo); border-radius: 10px; padding: .6em .8em .6em 2.2em; background: var(--bianco); min-height: 46px; }
+.cerca svg { position: absolute; left: .7em; top: 50%; transform: translateY(-50%); color: var(--matita); }
+.mese { margin: 18px 0 6px; display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; }
+.mese h3 { font-family: var(--mano); font-weight: 700; font-size: 1.35rem; margin: 0; color: var(--inchiostro); text-transform: capitalize; }
+.mese span { color: var(--matita); font-size: .9rem; }
+.lista { background: var(--bianco); border: 1.5px solid var(--bordo); border-radius: 14px; overflow: hidden; }
+.voce { display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 12px; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--quadretto); background: transparent; padding: .7em 14px; }
+.voce:last-child { border-bottom: 0; }
+.voce:hover { background: #f5f8fd; }
+.voce .cat { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; background: var(--inchiostro-chiaro); display: grid; place-items: center; font-size: 1.35rem; }
+.voce .titolo { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voce .titolo .rip { font-weight: 400; color: var(--matita); font-size: .85em; margin-left: .3em; }
+.voce .chi { color: var(--matita); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voce .importo { font-family: var(--mano); font-weight: 700; font-size: 1.3rem; text-align: right; grid-row: span 2; line-height: 1.15; }
+.voce .importo small { display: block; font-family: var(--corpo); font-weight: 400; font-size: .78rem; color: var(--matita); }
+.voce .importo small.deve { color: var(--rosso); }
+.voce .importo small.avere { color: var(--inchiostro); }
+.voce.rimborso .cat { background: var(--postit); }
+.voce.rimborso .titolo { font-weight: 400; }
+.voce.rimborso .importo { color: var(--matita); }
+
+.vuoto-spese { text-align: center; padding: 34px 18px; background: var(--bianco); border: 1.5px dashed var(--bordo); border-radius: 14px; }
+.vuoto-spese p.mano { font-size: 1.6rem; color: var(--inchiostro); margin: 0 0 .3em; font-weight: 700; }
+.vuoto-spese p { margin: 0 0 1em; color: var(--matita); }
+
+.fab { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 8; box-shadow: 0 10px 24px -8px rgba(20, 45, 107, .6); min-height: 56px; padding-inline: 1.3em; font-size: 1.05rem; border-radius: 16px; }
+.fab svg { width: 22px; height: 22px; }
+
+/* statistiche */
+.barre { display: grid; gap: 10px; }
+.barra-riga { display: grid; grid-template-columns: minmax(90px, 150px) 1fr auto; gap: 10px; align-items: center; font-size: .95rem; }
+.barra-riga .traccia { height: 14px; background: var(--inchiostro-chiaro); border-radius: 7px; overflow: hidden; }
+.barra-riga .riempi { height: 100%; background: var(--inchiostro); border-radius: 7px; }
+.barra-riga .val { font-family: var(--mano); font-weight: 700; min-width: 5.5em; text-align: right; }
+.confronto { display: grid; gap: 14px; }
+.confronto .riga { display: grid; gap: 4px; }
+.confronto .doppia { display: grid; grid-template-columns: 1fr; gap: 3px; }
+.confronto .doppia .traccia { height: 10px; }
+.confronto .doppia .riempi.parte { background: var(--margine); }
+.legenda { display: flex; gap: 16px; color: var(--matita); font-size: .88rem; margin-bottom: 10px; flex-wrap: wrap; }
+.legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+.piede-app { color: var(--matita); font-size: .88rem; margin-top: 28px; text-align: center; }
+.piede-app a { color: var(--inchiostro); }
+
+/* ---------- dialoghi ---------- */
+dialog { border: 0; padding: 0; border-radius: 18px; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--bianco); color: var(--testo); box-shadow: 0 30px 60px -20px rgba(10, 20, 50, .45); }
+dialog::backdrop { background: rgba(20, 28, 45, .45); }
+.dlg { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
+.dlg-testa { display: flex; align-items: center; gap: 10px; padding: 16px 18px 8px; }
+.dlg-testa h2 { font-family: var(--mano); font-weight: 700; color: var(--inchiostro); font-size: 1.65rem; margin: 0; line-height: 1.15; flex: 1; }
+.chiudi { border: 0; background: transparent; width: 44px; height: 44px; border-radius: 10px; font-size: 1.5rem; color: var(--matita); }
+.chiudi:hover { background: var(--inchiostro-chiaro); }
+.dlg-corpo { padding: 6px 18px 12px; overflow: auto; }
+.dlg-piede { display: flex; gap: 10px; padding: 12px 18px 18px; border-top: 1px solid var(--quadretto); flex-wrap: wrap; }
+.dlg-piede .spazio { flex: 1; }
+.campo { display: grid; gap: 6px; margin-bottom: 16px; }
+.campo > label, .campo > .etichetta { font-weight: 700; font-size: .95rem; }
+.campo .aiuto { color: var(--matita); font-size: .86rem; }
+.campo > input[type=text], .campo input[type=date], .campo select, .campo input[type=search] {
+  border: 1.5px solid var(--bordo); border-radius: 10px; padding: .55em .75em; background: var(--bianco); min-height: 46px; width: 100%;
+}
+.campo input:focus, .campo select:focus { border-color: var(--inchiostro); outline: none; box-shadow: 0 0 0 3px var(--inchiostro-chiaro); }
+.importo-grande { display: flex; align-items: baseline; gap: .3em; border-bottom: 2.5px solid var(--inchiostro); padding: 0 4px; }
+.importo-grande input { border: 0; outline: none; font-family: var(--mano); font-weight: 700; font-size: 2.4rem; color: var(--inchiostro); width: 100%; background: transparent; padding: 0; min-width: 0; }
+.importo-grande .valuta { font-family: var(--mano); font-size: 1.8rem; color: var(--matita); }
+.importo-grande:focus-within { border-color: var(--inchiostro-scuro); box-shadow: 0 2px 0 var(--inchiostro-scuro); }
+.importo-grande input:focus-visible { outline: none; }
+.errore { color: var(--rosso); font-size: .9rem; font-weight: 700; min-height: 1.2em; }
+.chip-riga { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--bordo); background: var(--bianco); border-radius: 999px; padding: .35em .8em; min-height: 40px; display: inline-flex; align-items: center; gap: .35em; }
+.chip[aria-pressed="true"] { border-color: var(--inchiostro); background: var(--inchiostro-chiaro); color: var(--inchiostro); font-weight: 700; }
+.chip:hover { border-color: var(--inchiostro); }
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.segmenti { display: flex; gap: 3px; background: #eef2f8; border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+.segmenti button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: .4em .5em; font-size: .9rem; font-weight: 700; color: var(--matita); min-height: 38px; white-space: nowrap; }
+.segmenti button[aria-pressed="true"] { background: var(--bianco); color: var(--inchiostro); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.divisione { border: 1.5px solid var(--bordo); border-radius: 12px; margin-top: 8px; }
+.div-riga { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: .45em .75em; border-bottom: 1px solid var(--quadretto); }
+.div-riga:last-child { border-bottom: 0; }
+.div-riga input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--inchiostro); }
+.div-riga input.num { width: 5.5em; border: 1.5px solid var(--bordo); border-radius: 8px; padding: .3em .5em; text-align: right; min-height: 38px; }
+.div-riga .quota { font-family: var(--mano); font-weight: 700; min-width: 5em; text-align: right; color: var(--inchiostro); }
+.div-riga.escluso .quota, .div-riga.escluso .nome { color: #9aa1ad; }
+.div-riga .unita { color: var(--matita); font-size: .9rem; }
+.resto { display: flex; justify-content: space-between; padding: .5em .75em; background: #f5f8fd; border-radius: 0 0 10px 10px; font-size: .92rem; color: var(--matita); }
+.resto.male { color: var(--rosso); font-weight: 700; }
+.spunta { display: flex; align-items: flex-start; gap: .6em; }
+.spunta input { width: 22px; height: 22px; accent-color: var(--inchiostro); margin-top: .1em; flex: none; }
+.membri-ed { display: grid; gap: 8px; }
+.membri-ed .riga { display: flex; gap: 8px; align-items: center; }
+.membri-ed input { flex: 1; border: 1.5px solid var(--bordo); border-radius: 10px; padding: .5em .75em; min-height: 44px; }
+.membri-ed .togli { border: 0; background: transparent; width: 44px; height: 44px; border-radius: 10px; color: var(--matita); font-size: 1.3rem; }
+.membri-ed .togli:hover:not([disabled]) { background: var(--rosso-chiaro); color: var(--rosso); }
+.membri-ed .togli[disabled] { opacity: .35; cursor: not-allowed; }
+.emoji-scelta { display: flex; flex-wrap: wrap; gap: 6px; }
+.emoji-scelta button { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid var(--bordo); background: var(--bianco); font-size: 1.4rem; }
+.emoji-scelta button[aria-pressed="true"] { border-color: var(--inchiostro); background: var(--inchiostro-chiaro); }
+.elenco-gruppi { display: grid; gap: 6px; }
+.elenco-gruppi button { display: flex; align-items: center; gap: .7em; text-align: left; border: 1.5px solid var(--bordo); background: var(--bianco); border-radius: 12px; padding: .6em .8em; min-height: 56px; }
+.elenco-gruppi button[aria-current="true"] { border-color: var(--inchiostro); background: var(--inchiostro-chiaro); }
+.elenco-gruppi .em { font-size: 1.5rem; }
+.elenco-gruppi .info { display: grid; }
+.elenco-gruppi .info small { color: var(--matita); }
+.menu-voci { display: grid; gap: 4px; }
+.menu-voci button, .menu-voci label { display: flex; align-items: center; gap: .7em; border: 0; background: transparent; border-radius: 10px; padding: .7em .8em; text-align: left; min-height: 50px; font-weight: 700; cursor: pointer; }
+.menu-voci button:hover, .menu-voci label:hover { background: var(--inchiostro-chiaro); }
+.menu-voci .ic { width: 1.6em; text-align: center; font-size: 1.15rem; }
+.menu-voci small { display: block; font-weight: 400; color: var(--matita); }
+.menu-voci .rosso { color: var(--rosso); }
+.box-info { background: #f5f8fd; border-radius: 12px; padding: 12px 14px; color: #39404d; font-size: .94rem; margin-bottom: 14px; }
+.box-info strong { color: var(--testo); }
+.anteprima-testo { white-space: pre-wrap; font-family: var(--mano); background: var(--postit); padding: 14px 16px; border-radius: 4px; font-size: 1.1rem; line-height: 1.35; max-height: 240px; overflow: auto; }
+
+.avviso { position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); background: var(--testo); color: var(--bianco); padding: .7em .7em .7em 1.1em; border-radius: 12px; display: flex; align-items: center; gap: 12px; z-index: 50; max-width: calc(100vw - 24px); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5); }
+.avviso button { background: transparent; border: 0; color: #9fb7ff; font-weight: 700; padding: .35em .6em; border-radius: 8px; }
+.avviso button:hover { background: rgba(255, 255, 255, .1); }
+
+@media (max-width: 860px) {
+  .colonne { grid-template-columns: 1fr; gap: 0; }
+  .colonna-saldi { position: static; }
+  .schede { display: flex; }
+  .colonne[data-scheda="saldi"] .colonna-destra { display: none; }
+  .colonne:not([data-scheda="saldi"]) .colonna-saldi { display: none; }
+  .colonne[data-scheda="spese"] #sez-statistiche, .colonne[data-scheda="statistiche"] #sez-spese { display: none; }
+  .schede-desktop { display: none !important; }
+  .bv-griglia { grid-template-columns: 1fr; gap: 40px; }
+  .bv-postit { order: 2; }
+  #btn-aggiungi-desk { display: none; }
+  .voce .titolo { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .voce .chi { white-space: normal; }
+}
+@media (min-width: 861px) {
+  .colonne[data-destra="spese"] #sez-statistiche, .colonne[data-destra="statistiche"] #sez-spese { display: none; }
+  .fab { display: none; }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .testo-btn { display: none; }
+  .debito { font-size: 1.25rem; }
+  #btn-condividi { padding-inline: .7em; }
+  .scegli-gruppo .nome-gruppo { font-size: 1.4rem; }
+  dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
+  .dlg { max-height: 100dvh; height: 100%; }
+  .dlg-corpo { flex: 1; }
+  .due { grid-template-columns: 1fr; gap: 0; }
+  .div-riga { grid-template-columns: auto 1fr auto; }
+  .div-riga .quota { grid-column: 2 / -1; text-align: left; font-size: .95rem; margin-top: -6px; }
+  .barra-riga { grid-template-columns: 1fr auto; }
+  .barra-riga .traccia { grid-column: 1 / -1; order: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media print {
+  body { background: none; }
+  .testata .spazio ~ *, .fab, .schede, .barra-spese, .postit .piede, .spunta-debito, .postit .suggerimento, .piede-app { display: none !important; }
+  .colonne { grid-template-columns: 1fr; }
+  .colonna-saldi, .colonna-destra, #sez-spese { display: block !important; position: static; }
+  #sez-statistiche { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= BENVENUTO ======================= -->
+<main id="benvenuto" class="nascosto">
+  <div class="marchio"><img src="icona.svg" alt=""> Conti di Casa <a href="https://freeshelf-it.github.io/">un programma di FreeShelf</a></div>
+  <div class="bv-griglia">
+    <div>
+      <h1>Chi ha pagato cosa, chi deve quanto.</h1>
+      <p class="sotto">Segnate le spese di casa, del viaggio o della cena. Al conto ci pensa Conti di Casa.</p>
+      <ul class="punti">
+        <li>Parti uguali, quote, importi esatti o percentuali</li>
+        <li>Affitto e bollette che si ripetono ogni mese, da soli</li>
+        <li>Vi mette in pari con il minor numero di passaggi</li>
+        <li>Si condivide con un link su WhatsApp: nessuno deve iscriversi</li>
+      </ul>
+      <div class="azioni">
+        <button class="btn" id="bv-crea" type="button">Crea il primo gruppo</button>
+        <button class="btn secondario" id="bv-prova" type="button">Guarda un esempio</button>
+      </div>
+      <p class="nota">Gratis per sempre, senza pubblicità e senza account. I conti restano sul tuo dispositivo: non c'è nessun server che li raccoglie.</p>
+    </div>
+    <div class="postit bv-postit" aria-hidden="true">
+      <h2>Casa – dicembre</h2>
+      <div class="debito fatto"><span class="testo-debito">Marta <span class="freccia">→</span> Luca</span><span class="quanto">14,20 €</span></div>
+      <div class="debito"><span class="testo-debito">Giulia <span class="freccia">→</span> Luca</span><span class="quanto">38,50 €</span></div>
+      <div class="debito"><span class="testo-debito">Marta <span class="freccia">→</span> Giulia</span><span class="quanto">6,00 €</span></div>
+      <p class="firma">Bollette e spesa divise in tre. Due bonifici e siete pari.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= APP ======================= -->
+<div id="app" class="nascosto">
+  <header class="testata">
+    <button class="scegli-gruppo" id="btn-gruppi" type="button" aria-haspopup="dialog">
+      <span class="emoji" id="t-emoji">🏠</span><span class="nome-gruppo" id="t-nome">Casa</span><span class="giu" aria-hidden="true">▾</span>
+      <span class="sr">Cambia gruppo</span>
+    </button>
+    <span class="spazio"></span>
+    <button class="btn secondario piccolo" id="btn-condividi" type="button" aria-label="Condividi i conti">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span class="testo-btn">Condividi</span>
+    </button>
+    <button class="btn piatto piccolo" id="btn-menu" type="button" aria-haspopup="dialog" aria-label="Altre azioni">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+  </header>
+
+  <nav class="schede" role="tablist" aria-label="Sezioni">
+    <button role="tab" data-scheda="saldi" aria-selected="true">Saldi</button>
+    <button role="tab" data-scheda="spese" aria-selected="false">Spese</button>
+    <button role="tab" data-scheda="statistiche" aria-selected="false">Statistiche</button>
+  </nav>
+
+  <div class="colonne" id="colonne" data-scheda="saldi" data-destra="spese">
+    <section class="colonna-saldi" aria-label="Saldi">
+      <div class="titolone" id="titolone"></div>
+      <div id="postit-pari"></div>
+      <div class="foglio">
+        <h2>Ognuno
+          <label class="chi-sei azione"><span>Tu sei</span> <select id="sel-io"></select></label>
+        </h2>
+        <div class="persone" id="persone"></div>
+        <div class="totale-gruppo"><span>Speso in tutto</span><span class="mano" id="totale"></span></div>
+      </div>
+    </section>
+
+    <section class="colonna-destra">
+      <div class="segmenti schede-desktop" style="max-width:320px;margin:8px 0 14px">
+        <button type="button" data-destra="spese" aria-pressed="true">Spese</button>
+        <button type="button" data-destra="statistiche" aria-pressed="false">Statistiche</button>
+      </div>
+      <div id="sez-spese">
+        <div class="barra-spese">
+          <div class="cerca">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cerca" placeholder="Cerca una spesa" aria-label="Cerca una spesa">
+          </div>
+          <button class="btn" type="button" id="btn-aggiungi-desk">+ Aggiungi spesa</button>
+        </div>
+        <div id="elenco"></div>
+      </div>
+      <div id="sez-statistiche"></div>
+    </section>
+  </div>
+
+  <p class="piede-app">Conti di Casa è gratuito e open source · <a href="https://freeshelf-it.github.io/">FreeShelf</a> · <a href="https://github.com/Freeshelf-it/conti-di-casa">Codice</a></p>
+
+  <button class="btn fab" id="btn-aggiungi" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Aggiungi spesa
+  </button>
+</div>
+
+<!-- ======================= DIALOGHI ======================= -->
+<dialog id="d-spesa" aria-labelledby="ds-titolo">
+  <form class="dlg" id="f-spesa" novalidate>
+    <div class="dlg-testa"><h2 id="ds-titolo">Nuova spesa</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="dlg-corpo">
+      <div class="campo">
+        <label for="ds-importo">Quanto</label>
+        <div class="importo-grande"><input id="ds-importo" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="valuta" id="ds-valuta">€</span></div>
+        <span class="aiuto">Puoi anche scrivere una somma, per esempio 12,40 + 3,10</span>
+      </div>
+      <div class="campo">
+        <label for="ds-descr">Per cosa</label>
+        <input id="ds-descr" type="text" maxlength="80" placeholder="Spesa al supermercato" autocomplete="off">
+        <div class="chip-riga" id="ds-categorie" role="group" aria-label="Categoria"></div>
+      </div>
+      <div class="due">
+        <div class="campo">
+          <span class="etichetta" id="ds-pagato-lbl">Chi ha pagato</span>
+          <select id="ds-pagato" aria-labelledby="ds-pagato-lbl"></select>
+        </div>
+        <div class="campo">
+          <label for="ds-data">Quando</label>
+          <input id="ds-data" type="date">
+        </div>
+      </div>
+      <div class="campo">
+        <span class="etichetta">Divisa tra</span>
+        <div class="segmenti" id="ds-modi" role="group" aria-label="Come dividere">
+          <button type="button" data-modo="uguale" aria-pressed="true">In parti uguali</button>
+          <button type="button" data-modo="quote" aria-pressed="false">A quote</button>
+          <button type="button" data-modo="esatti" aria-pressed="false">Importi</button>
+          <button type="button" data-modo="percentuali" aria-pressed="false">Percentuali</button>
+        </div>
+        <div class="divisione" id="ds-divisione"></div>
+        <div class="errore" id="ds-errore" role="alert"></div>
+      </div>
+      <label class="spunta"><input type="checkbox" id="ds-ripeti"> <span><strong>Ripeti ogni mese</strong><br><span class="aiuto" style="color:var(--matita);font-size:.86rem">Per affitto, bollette, internet: la spesa si aggiunge da sola lo stesso giorno di ogni mese.</span></span></label>
+    </div>
+    <div class="dlg-piede">
+      <button class="btn pericolo nascosto" type="button" id="ds-elimina">Elimina</button>
+      <span class="spazio"></span>
+      <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+      <button class="btn" type="submit" id="ds-salva">Salva spesa</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-rimborso" aria-labelledby="dr-titolo">
+  <form class="dlg" id="f-rimborso" novalidate>
+    <div class="dlg-testa"><h2 id="dr-titolo">Registra un pagamento</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="dlg-corpo">
+      <p class="box-info">Quando qualcuno restituisce dei soldi (in contanti, con un bonifico o con un'app), segnalo qui: i saldi si aggiornano.</p>
+      <div class="due">
+        <div class="campo"><label for="dr-da">Chi ha dato i soldi</label><select id="dr-da"></select></div>
+        <div class="campo"><label for="dr-a">A chi</label><select id="dr-a"></select></div>
+      </div>
+      <div class="campo">
+        <label for="dr-importo">Quanto</label>
+        <div class="importo-grande"><input id="dr-importo" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="valuta" id="dr-valuta">€</span></div>
+      </div>
+      <div class="campo"><label for="dr-data">Quando</label><input id="dr-data" type="date"></div>
+      <div class="errore" id="dr-errore" role="alert"></div>
+    </div>
+    <div class="dlg-piede">
+      <button class="btn pericolo nascosto" type="button" id="dr-elimina">Elimina</button>
+      <span class="spazio"></span>
+      <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+      <button class="btn" type="submit">Registra il pagamento</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-gruppo" aria-labelledby="dg-titolo">
+  <form class="dlg" id="f-gruppo" novalidate>
+    <div class="dlg-testa"><h2 id="dg-titolo">Nuovo gruppo</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="dlg-corpo">
+      <div class="campo">
+        <label for="dg-nome">Nome del gruppo</label>
+        <input id="dg-nome" type="text" maxlength="40" placeholder="Casa via Roma, Vacanza in Puglia…" autocomplete="off">
+      </div>
+      <div class="campo">
+        <span class="etichetta">Simbolo</span>
+        <div class="emoji-scelta" id="dg-emoji" role="group" aria-label="Simbolo del gruppo"></div>
+      </div>
+      <div class="campo">
+        <span class="etichetta">Chi ne fa parte</span>
+        <div class="membri-ed" id="dg-membri"></div>
+        <button class="btn piatto piccolo" type="button" id="dg-aggiungi" style="justify-self:start">+ Aggiungi una persona</button>
+        <span class="aiuto">Chi ha già delle spese non si può togliere, ma si può rinominare.</span>
+      </div>
+      <div class="campo" id="dg-io-campo">
+        <label for="dg-io">Tu chi sei?</label>
+        <select id="dg-io"></select>
+        <span class="aiuto">Serve solo su questo dispositivo, per dirti in grande quanto devi o quanto ti spetta.</span>
+      </div>
+      <div class="campo">
+        <label for="dg-valuta">Valuta</label>
+        <select id="dg-valuta">
+          <option value="EUR">Euro (€)</option><option value="CHF">Franco svizzero (CHF)</option><option value="GBP">Sterlina (£)</option><option value="USD">Dollaro USA ($)</option>
+        </select>
+      </div>
+      <div class="errore" id="dg-errore" role="alert"></div>
+    </div>
+    <div class="dlg-piede">
+      <span class="spazio"></span>
+      <button class="btn secondario" type="button" data-chiudi>Annulla</button>
+      <button class="btn" type="submit" id="dg-salva">Crea il gruppo</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-gruppi" aria-labelledby="dgr-titolo">
+  <div class="dlg">
+    <div class="dlg-testa"><h2 id="dgr-titolo">I tuoi gruppi</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="dlg-corpo"><div class="elenco-gruppi" id="elenco-gruppi"></div></div>
+    <div class="dlg-piede"><button class="btn secondario" type="button" id="dgr-nuovo">+ Nuovo gruppo</button></div>
+  </div>
+</dialog>
+
+<dialog id="d-menu" aria-labelledby="dm-titolo">
+  <div class="dlg">
+    <div class="dlg-testa"><h2 id="dm-titolo">Altre azioni</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="dlg-corpo">
+      <div class="menu-voci">
+        <button type="button" id="m-modifica"><span class="ic">✏️</span><span>Modifica il gruppo<small>Nome, persone, valuta</small></span></button>
+        <button type="button" id="m-rimborso"><span class="ic">💸</span><span>Registra un pagamento<small>Quando qualcuno restituisce dei soldi</small></span></button>
+        <button type="button" id="m-riepilogo"><span class="ic">💬</span><span>Copia il riepilogo<small>Testo pronto da incollare in chat</small></span></button>
+        <button type="button" id="m-csv"><span class="ic">📊</span><span>Scarica le spese per Excel<small>File CSV con tutte le spese</small></span></button>
+        <button type="button" id="m-backup"><span class="ic">💾</span><span>Salva una copia di sicurezza<small>Tutti i gruppi in un file</small></span></button>
+        <label for="m-import"><span class="ic">📂</span><span>Ripristina da una copia<small>Unisce i gruppi del file ai tuoi</small></span></label>
+        <input type="file" id="m-import" accept=".json,application/json" class="sr">
+        <button type="button" id="m-stampa"><span class="ic">🖨️</span><span>Stampa o salva in PDF</span></button>
+        <button type="button" id="m-elimina" class="rosso"><span class="ic">🗑️</span><span>Elimina il gruppo da questo dispositivo</span></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="d-condividi" aria-labelledby="dc-titolo">
+  <div class="dlg">
+    <div class="dlg-testa"><h2 id="dc-titolo">Condividi i conti</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="dlg-corpo">
+      <div class="box-info">
+        <strong>Come funziona:</strong> tutto il gruppo viaggia dentro il link, non passa da nessun server. Mandalo nella chat: chi lo apre vede le spese e può aggiungerne. Quando qualcuno aggiunge spese, rimanda il link: le spese si uniscono da sole, senza doppioni.
+      </div>
+      <div class="campo">
+        <span class="etichetta">Il link</span>
+        <input type="text" id="dc-link" readonly aria-label="Link da condividere" style="border:1.5px solid var(--bordo);border-radius:10px;padding:.55em .75em;font-size:.85rem;color:var(--matita)">
+        <span class="aiuto" id="dc-peso"></span>
+      </div>
+      <div class="azioni" style="margin-bottom:18px">
+        <button class="btn" type="button" id="dc-copia">Copia il link</button>
+        <button class="btn secondario" type="button" id="dc-share">Invia…</button>
+        <a class="btn secondario" id="dc-wa" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div class="campo">
+        <span class="etichetta">Oppure solo il riepilogo</span>
+        <div class="anteprima-testo" id="dc-testo"></div>
+        <button class="btn piatto piccolo" type="button" id="dc-copia-testo" style="justify-self:start">Copia il riepilogo</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="d-ricevuto" aria-labelledby="dx-titolo">
+  <div class="dlg">
+    <div class="dlg-testa"><h2 id="dx-titolo">Hai ricevuto dei conti</h2></div>
+    <div class="dlg-corpo">
+      <p id="dx-testo"></p>
+      <div class="campo" id="dx-io-campo">
+        <label for="dx-io">Tu chi sei?</label>
+        <select id="dx-io"></select>
+      </div>
+    </div>
+    <div class="dlg-piede">
+      <span class="spazio"></span>
+      <button class="btn secondario" type="button" id="dx-no">Non ora</button>
+      <button class="btn" type="button" id="dx-si">Apri i conti</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="avviso nascosto" id="avviso" role="status" aria-live="polite"><span id="avviso-testo"></span><button type="button" id="avviso-azione" class="nascosto"></button></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Conti di Casa – FreeShelf (licenza MIT)
+   Tutti i dati restano nel browser (localStorage).
+   Gli importi sono sempre in centesimi interi.
+   ============================================================ */
+
+const CHIAVE = "conti-di-casa-v1";
+const CATEGORIE = [
+  ["spesa", "🛒", "Spesa"], ["affitto", "🏠", "Affitto"], ["bollette", "💡", "Bollette"], ["internet", "📶", "Internet e telefono"],
+  ["casa", "🧽", "Casa e pulizie"], ["cibo", "🍕", "Cibo fuori"], ["trasporti", "🚗", "Trasporti"], ["svago", "🎉", "Svago"],
+  ["viaggio", "🧳", "Viaggio"], ["altro", "📦", "Altro"]
+];
+const CAT = Object.fromEntries(CATEGORIE.map(([k, e, n]) => [k, { e, n }]));
+const EMOJI_GRUPPI = ["🏠", "🏡", "🧳", "🏖️", "⛰️", "🍕", "🎉", "👨‍👩‍👧", "🎓", "💼", "🚗", "❤️"];
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+const oggi = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const riduciMoto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- stato e salvataggio ---------- */
+let stato = { versione: 1, gruppi: {}, ordine: [], attivo: null, io: {} };
+let memoriaOk = true;
+
+function carica() {
+  try {
+    const t = localStorage.getItem(CHIAVE);
+    if (t) {
+      const s = JSON.parse(t);
+      if (s && s.gruppi) stato = Object.assign({ versione: 1, gruppi: {}, ordine: [], attivo: null, io: {} }, s);
+    }
+  } catch (e) { memoriaOk = false; }
+  stato.ordine = stato.ordine.filter(id => stato.gruppi[id]);
+  for (const id of Object.keys(stato.gruppi)) if (!stato.ordine.includes(id)) stato.ordine.push(id);
+  if (!stato.gruppi[stato.attivo]) stato.attivo = stato.ordine[0] || null;
+}
+function salva() {
+  try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); }
+  catch (e) {
+    if (memoriaOk) avviso("Il browser non permette di salvare: i conti spariranno chiudendo la pagina. Usa \"Salva una copia di sicurezza\".");
+    memoriaOk = false;
+  }
+}
+const gruppo = () => stato.gruppi[stato.attivo] || null;
+const membriAttivi = g => g.membri.filter(m => !m.eliminato);
+const nomeDi = (g, id) => (g.membri.find(m => m.id === id) || { nome: "?" }).nome;
+const speseVive = g => g.spese.filter(s => !s.eliminato);
+
+/* ---------- soldi ---------- */
+function euro(cent, valuta) {
+  const v = valuta || (gruppo() && gruppo().valuta) || "EUR";
+  try { return new Intl.NumberFormat("it-IT", { style: "currency", currency: v }).format(cent / 100); }
+  catch (e) { return (cent / 100).toFixed(2).replace(".", ",") + " " + v; }
+}
+function simbolo(valuta) { return { EUR: "€", CHF: "CHF", GBP: "£", USD: "$" }[valuta] || valuta; }
+/* "12,40 + 3,10" → 1550 centesimi. Restituisce NaN se non valido. */
+function leggiImporto(testo) {
+  const t = String(testo || "").replace(/\s|€|\$|£|chf/gi, "");
+  if (!t) return NaN;
+  if (!/^[0-9.,+\-]+$/.test(t)) return NaN;
+  let tot = 0;
+  const pezzi = t.match(/[+\-]?[^+\-]+/g);
+  if (!pezzi) return NaN;
+  for (let p of pezzi) {
+    let segno = 1;
+    if (p[0] === "-") { segno = -1; p = p.slice(1); } else if (p[0] === "+") p = p.slice(1);
+    // "1.234,56" oppure "1234.56" oppure "12,5"
+    if (p.includes(",")) p = p.replace(/\./g, "").replace(",", ".");
+    else if ((p.match(/\./g) || []).length > 1) p = p.replace(/\./g, "");
+    else if (/^\d{1,3}\.\d{3}$/.test(p)) p = p.replace(".", "");
+    if (!/^\d*\.?\d*$/.test(p) || p === "" || p === ".") return NaN;
+    tot += segno * Math.round(parseFloat(p) * 100);
+  }
+  return tot;
+}
+const scriviImporto = cent => (cent / 100).toFixed(2).replace(".", ",");
+
+/* Divide "totale" in base ai pesi, senza perdere centesimi (metodo del resto più grande). */
+function dividiPerPesi(totale, pesi) {
+  const voci = Object.entries(pesi).filter(([, w]) => w > 0);
+  const W = voci.reduce((a, [, w]) => a + w, 0);
+  const ris = {};
+  if (!W) return ris;
+  let assegnato = 0;
+  const resti = voci.map(([id, w], i) => {
+    const esatto = totale * w / W;
+    const base = Math.floor(esatto);
+    ris[id] = base; assegnato += base;
+    return { id, r: esatto - base, i };
+  });
+  let manca = totale - assegnato;
+  resti.sort((a, b) => b.r - a.r || a.i - b.i);
+  for (let k = 0; manca > 0; k = (k + 1) % resti.length, manca--) ris[resti[k].id]++;
+  return ris;
+}
+/* Quanto tocca a ciascuno di una spesa: { membroId: centesimi } */
+function quote(s) {
+  const d = s.divisione || { modo: "uguale", parti: {} };
+  if (d.modo === "esatti") return Object.fromEntries(Object.entries(d.parti).filter(([, v]) => v > 0));
+  return dividiPerPesi(s.importo, d.parti);
+}
+function calcolaSaldi(g) {
+  const p = {};
+  for (const m of g.membri) p[m.id] = { pagato: 0, parte: 0, dato: 0, ricevuto: 0, netto: 0 };
+  let totale = 0;
+  for (const s of speseVive(g)) {
+    const q = quote(s);
+    if (!p[s.pagatoDa]) p[s.pagatoDa] = { pagato: 0, parte: 0, dato: 0, ricevuto: 0, netto: 0 };
+    if (s.tipo === "rimborso") {
+      p[s.pagatoDa].dato += s.importo;
+      for (const [id, v] of Object.entries(q)) { if (!p[id]) continue; p[id].ricevuto += v; }
+    } else {
+      p[s.pagatoDa].pagato += s.importo;
+      totale += s.importo;
+      for (const [id, v] of Object.entries(q)) { if (!p[id]) continue; p[id].parte += v; }
+    }
+  }
+  for (const v of Object.values(p)) v.netto = v.pagato + v.dato - v.parte - v.ricevuto;
+  return { persone: p, totale };
+}
+/* Il minor numero (in pratica) di passaggi per mettersi in pari */
+function mettiInPari(persone) {
+  const cred = [], deb = [];
+  for (const [id, v] of Object.entries(persone)) {
+    if (v.netto > 0) cred.push({ id, c: v.netto });
+    else if (v.netto < 0) deb.push({ id, c: -v.netto });
+  }
+  cred.sort((a, b) => b.c - a.c); deb.sort((a, b) => b.c - a.c);
+  const passi = [];
+  let i = 0, j = 0;
+  while (i < deb.length && j < cred.length) {
+    const x = Math.min(deb[i].c, cred[j].c);
+    if (x > 0) passi.push({ da: deb[i].id, a: cred[j].id, importo: x });
+    deb[i].c -= x; cred[j].c -= x;
+    if (deb[i].c === 0) i++;
+    if (cred[j].c === 0) j++;
+  }
+  return passi;
+}
+
+/* ---------- spese ricorrenti ---------- */
+function aggiungiMesi(data, n) {
+  const [y, m, d] = data.split("-").map(Number);
+  const tot = (m - 1) + n, yy = y + Math.floor(tot / 12), mm = tot % 12;
+  const ultimo = new Date(yy, mm + 1, 0).getDate();
+  return `${yy}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, ultimo)).padStart(2, "0")}`;
+}
+function generaRicorrenti(g) {
+  let nuove = 0;
+  const oggiS = oggi();
+  const ids = new Set(g.spese.map(s => s.id));
+  for (const s of [...g.spese]) {
+    if (!s.ripeti || s.eliminato) continue;
+    for (let n = 1; n < 240; n++) {
+      const data = aggiungiMesi(s.data, n);
+      if (data > oggiS) break;
+      const id = s.id + "@" + data.slice(0, 7);
+      if (ids.has(id)) continue;
+      const copia = { ...s, id, data, ripeti: false, origine: s.id, creato: Date.now(), modificato: Date.now(), divisione: JSON.parse(JSON.stringify(s.divisione)) };
+      g.spese.push(copia); ids.add(id); nuove++;
+    }
+  }
+  return nuove;
+}
+
+/* ---------- condivisione: tutto il gruppo dentro il link ---------- */
+function impacchetta(g) {
+  const idx = Object.fromEntries(g.membri.map((m, i) => [m.id, i]));
+  return {
+    v: 1, i: g.id, n: g.nome, e: g.emoji, c: g.valuta, t: g.modificato || 0,
+    m: g.membri.map(m => [m.id, m.nome, m.modificato || 0, m.eliminato ? 1 : 0]),
+    s: g.spese.map(s => s.eliminato
+      ? [s.id, 0, s.modificato || 0]
+      : [s.id, s.tipo === "rimborso" ? 2 : 1, s.modificato || 0, s.descr, s.importo, idx[s.pagatoDa], s.data, s.categoria,
+         ["uguale", "quote", "esatti", "percentuali"].indexOf(s.divisione.modo),
+         Object.entries(s.divisione.parti).map(([id, v]) => [idx[id], v]).flat(), s.ripeti ? 1 : 0, s.origine || 0])
+  };
+}
+function spacchetta(o) {
+  if (!o || o.v !== 1 || !o.i || !Array.isArray(o.m) || !Array.isArray(o.s)) throw new Error("formato");
+  const membri = o.m.map(([id, nome, mod, el]) => ({ id: String(id), nome: String(nome).slice(0, 40), modificato: +mod || 0, eliminato: !!el }));
+  const ids = membri.map(m => m.id);
+  const spese = o.s.map(a => {
+    if (a[1] === 0) return { id: String(a[0]), eliminato: true, modificato: +a[2] || 0 };
+    const [id, tipo, mod, descr, importo, pi, data, cat, modo, parti, ripeti, origine] = a;
+    const p = {};
+    for (let k = 0; k < parti.length; k += 2) if (ids[parti[k]] != null) p[ids[parti[k]]] = +parti[k + 1] || 0;
+    return {
+      id: String(id), tipo: tipo === 2 ? "rimborso" : "spesa", modificato: +mod || 0, descr: String(descr || "").slice(0, 80),
+      importo: Math.max(0, Math.round(+importo) || 0), pagatoDa: ids[pi], data: /^\d{4}-\d\d-\d\d$/.test(data) ? data : oggi(),
+      categoria: CAT[cat] ? cat : "altro", divisione: { modo: ["uguale", "quote", "esatti", "percentuali"][modo] || "uguale", parti: p },
+      ripeti: !!ripeti, origine: origine || undefined, creato: +mod || 0
+    };
+  }).filter(s => s.eliminato || s.pagatoDa);
+  return { id: String(o.i), nome: String(o.n || "Gruppo").slice(0, 40), emoji: String(o.e || "🏠").slice(0, 8), valuta: ["EUR", "CHF", "GBP", "USD"].includes(o.c) ? o.c : "EUR", modificato: +o.t || 0, membri, spese };
+}
+const b64url = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const daB64url = t => { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function comprimi(bytes, verso) {
+  const flusso = new Blob([bytes]).stream().pipeThrough(verso === "giu" ? new CompressionStream("deflate-raw") : new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(flusso).arrayBuffer());
+}
+async function creaLink(g) {
+  const json = new TextEncoder().encode(JSON.stringify(impacchetta(g)));
+  let frammento;
+  if (typeof CompressionStream !== "undefined") frammento = "c1." + b64url(await comprimi(json, "giu"));
+  else frammento = "j1." + b64url(json);
+  return location.origin + location.pathname + "#conti=" + frammento;
+}
+async function leggiLink(frammento) {
+  const [tipo, dati] = [frammento.slice(0, 3), frammento.slice(3)];
+  let bytes = daB64url(dati);
+  if (tipo === "c1.") bytes = await comprimi(bytes, "su");
+  else if (tipo !== "j1.") throw new Error("formato");
+  return spacchetta(JSON.parse(new TextDecoder().decode(bytes)));
+}
+/* Unisce un gruppo ricevuto a quello locale: vince la versione modificata più di recente. */
+function unisci(locale, arrivato) {
+  const conta = { nuove: 0, aggiornate: 0 };
+  if ((arrivato.modificato || 0) > (locale.modificato || 0)) {
+    locale.nome = arrivato.nome; locale.emoji = arrivato.emoji; locale.valuta = arrivato.valuta; locale.modificato = arrivato.modificato;
+  }
+  for (const m of arrivato.membri) {
+    const x = locale.membri.find(y => y.id === m.id);
+    if (!x) locale.membri.push(m);
+    else if ((m.modificato || 0) > (x.modificato || 0)) Object.assign(x, m);
+  }
+  const perId = new Map(locale.spese.map(s => [s.id, s]));
+  for (const s of arrivato.spese) {
+    const x = perId.get(s.id);
+    if (!x) { locale.spese.push(s); if (!s.eliminato) conta.nuove++; }
+    else if ((s.modificato || 0) > (x.modificato || 0)) {
+      const i = locale.spese.indexOf(x); locale.spese[i] = s; conta.aggiornate++;
+    }
+  }
+  return conta;
+}
+
+/* ---------- testo riepilogo ---------- */
+function riepilogo(g) {
+  const { persone, totale } = calcolaSaldi(g);
+  const passi = mettiInPari(persone);
+  const righe = [`${g.emoji} ${g.nome}`, `Speso in tutto: ${euro(totale, g.valuta)}`, ""];
+  if (!passi.length) righe.push("Siamo in pari ✅");
+  else { righe.push("Per mettersi in pari:"); for (const p of passi) righe.push(`• ${nomeDi(g, p.da)} → ${nomeDi(g, p.a)}: ${euro(p.importo, g.valuta)}`); }
+  righe.push("", "Fatto con Conti di Casa, gratis: https://freeshelf-it.github.io/conti-di-casa/");
+  return righe.join("\n");
+}
+
+/* ============================================================
+   INTERFACCIA
+   ============================================================ */
+let scheda = "saldi", destra = "spese", filtro = "";
+
+function mostra() {
+  const g = gruppo();
+  $("#benvenuto").classList.toggle("nascosto", !!g);
+  $("#app").classList.toggle("nascosto", !g);
+  if (!g) return;
+  document.title = `${g.nome} – Conti di Casa`;
+  $("#t-emoji").textContent = g.emoji;
+  $("#t-nome").textContent = g.nome;
+  disegnaSaldi(g);
+  disegnaSpese(g);
+  disegnaStatistiche(g);
+}
+
+function disegnaSaldi(g) {
+  const { persone, totale } = calcolaSaldi(g);
+  const io = stato.io[g.id];
+  const passi = mettiInPari(persone);
+  const v = g.valuta;
+
+  // frase grande in alto
+  let frase = "", classe = "", dettaglio = "";
+  if (io && persone[io]) {
+    const n = persone[io].netto;
+    const miei = passi.filter(p => p.da === io), perMe = passi.filter(p => p.a === io);
+    if (n < 0) { classe = "deve"; frase = `Devi ${euro(-n, v)}`; dettaglio = miei.map(p => `${euro(p.importo, v)} a ${esc(nomeDi(g, p.a))}`).join(", "); }
+    else if (n > 0) { frase = `Ti spettano ${euro(n, v)}`; dettaglio = perMe.map(p => `${euro(p.importo, v)} da ${esc(nomeDi(g, p.da))}`).join(", "); }
+    else { frase = "Sei in pari"; dettaglio = "Non devi niente a nessuno."; }
+  } else {
+    frase = passi.length ? `${passi.length} ${passi.length === 1 ? "pagamento" : "pagamenti"} per essere pari` : "Siete in pari";
+    dettaglio = "Scegli chi sei qui sotto per vedere la tua situazione.";
+  }
+  $("#titolone").innerHTML = `<p class="frase ${classe}">${esc(frase)}</p><p class="dettaglio">${dettaglio}</p>`;
+
+  // post-it: chi deve a chi
+  const pi = $("#postit-pari");
+  if (!speseVive(g).length) {
+    pi.innerHTML = `<div class="postit pari"><h3>Ancora niente da dividere</h3><p class="vuoto">Aggiungi la prima spesa: qui comparirà chi deve dare soldi a chi.</p></div>`;
+  } else if (!passi.length) {
+    pi.innerHTML = `<div class="postit pari"><h3>Per mettersi in pari</h3><p class="vuoto">Nessuno deve niente. Siete in pari ✓</p><div class="piede"><button class="btn piccolo" type="button" data-azione="rimborso">Registra un pagamento</button></div></div>`;
+  } else {
+    pi.innerHTML = `<div class="postit pari"><h3>Per mettersi in pari</h3>${passi.map((p, k) => `
+      <div class="riga-debito" data-k="${k}">
+        <button class="spunta-debito" type="button" data-paga="${k}" aria-label="Segna come pagato: ${esc(nomeDi(g, p.da))} dà ${euro(p.importo, v)} a ${esc(nomeDi(g, p.a))}">✓</button>
+        <div class="debito"><span class="testo-debito">${esc(nomeDi(g, p.da))} <span class="freccia">→</span> ${esc(nomeDi(g, p.a))}</span><span class="quanto">${euro(p.importo, v)}</span></div>
+      </div>`).join("")}
+      <p class="suggerimento">Spunta la casella quando i soldi sono stati dati.</p>
+      <div class="piede"><button class="btn piccolo" type="button" data-azione="rimborso">Registra un altro pagamento</button></div></div>`;
+    pi.querySelectorAll("[data-paga]").forEach(b => b.onclick = () => {
+      const p = passi[+b.dataset.paga];
+      apriRimborso(null, { da: p.da, a: p.a, importo: p.importo, riga: b.closest(".riga-debito"), pieno: p.importo });
+    });
+  }
+  pi.querySelectorAll("[data-azione=rimborso]").forEach(b => b.onclick = () => apriRimborso());
+
+  // persone
+  const sel = $("#sel-io");
+  sel.innerHTML = `<option value="">nessuno</option>` + membriAttivi(g).map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join("");
+  sel.value = io && persone[io] ? io : "";
+  $("#persone").innerHTML = g.membri.filter(m => !m.eliminato || persone[m.id].netto).map(m => {
+    const x = persone[m.id];
+    const cl = x.netto > 0 ? "" : x.netto < 0 ? "meno" : "zero";
+    const segno = x.netto > 0 ? "+" : "";
+    return `<div class="persona"><span class="nome">${esc(m.nome)}${m.id === io ? ' <span class="tu">(tu)</span>' : ""}</span>
+      <span class="netto ${cl}">${x.netto ? segno + euro(x.netto, v) : "pari"}</span>
+      <span class="sub">ha pagato ${euro(x.pagato, v)} · la sua parte ${euro(x.parte, v)}${x.dato ? ` · ha restituito ${euro(x.dato, v)}` : ""}${x.ricevuto ? ` · ha ricevuto ${euro(x.ricevuto, v)}` : ""}</span></div>`;
+  }).join("");
+  $("#totale").textContent = euro(totale, v);
+}
+
+function nomeMese(chiave) {
+  const [y, m] = chiave.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+}
+function disegnaSpese(g) {
+  const io = stato.io[g.id];
+  const f = filtro.trim().toLowerCase();
+  const lista = speseVive(g)
+    .filter(s => !f || (s.descr || "").toLowerCase().includes(f) || nomeDi(g, s.pagatoDa).toLowerCase().includes(f) || (CAT[s.categoria] || CAT.altro).n.toLowerCase().includes(f))
+    .sort((a, b) => b.data.localeCompare(a.data) || (b.creato || 0) - (a.creato || 0));
+  const el = $("#elenco");
+  if (!speseVive(g).length) {
+    el.innerHTML = `<div class="vuoto-spese"><p class="mano">Il quaderno è vuoto</p><p>Segna la prima spesa: chi ha pagato, quanto, e tra chi va divisa.</p><button class="btn" type="button" id="vuoto-aggiungi">+ Aggiungi la prima spesa</button></div>`;
+    $("#vuoto-aggiungi").onclick = () => apriSpesa();
+    return;
+  }
+  if (!lista.length) { el.innerHTML = `<div class="vuoto-spese"><p>Nessuna spesa corrisponde a "${esc(filtro)}".</p></div>`; return; }
+  const mesi = new Map();
+  for (const s of lista) { const k = s.data.slice(0, 7); if (!mesi.has(k)) mesi.set(k, []); mesi.get(k).push(s); }
+  let html = "";
+  for (const [k, voci] of mesi) {
+    const tot = voci.filter(s => s.tipo !== "rimborso").reduce((a, s) => a + s.importo, 0);
+    html += `<div class="mese"><h3>${esc(nomeMese(k))}</h3><span>${euro(tot, g.valuta)}</span></div><div class="lista">`;
+    for (const s of voci) {
+      const giorno = new Date(s.data + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+      if (s.tipo === "rimborso") {
+        const a = Object.keys(s.divisione.parti)[0];
+        html += `<button class="voce rimborso" type="button" data-id="${esc(s.id)}"><span class="cat" aria-hidden="true">💸</span>
+          <span class="titolo">${esc(nomeDi(g, s.pagatoDa))} → ${esc(nomeDi(g, a))}</span>
+          <span class="importo">${euro(s.importo, g.valuta)}</span><span class="chi">Soldi restituiti · ${giorno}</span></button>`;
+      } else {
+        const q = quote(s);
+        let mio = "";
+        if (io) {
+          const delta = (s.pagatoDa === io ? s.importo : 0) - (q[io] || 0);
+          if (delta > 0) mio = `<small class="avere">ti spettano ${euro(delta, g.valuta)}</small>`;
+          else if (delta < 0) mio = `<small class="deve">la tua parte ${euro(-delta, g.valuta)}</small>`;
+          else if (!q[io]) mio = `<small>non ti riguarda</small>`;
+        }
+        const c = CAT[s.categoria] || CAT.altro;
+        const n = Object.keys(q).length;
+        html += `<button class="voce" type="button" data-id="${esc(s.id)}"><span class="cat" aria-hidden="true">${c.e}</span>
+          <span class="titolo">${esc(s.descr || c.n)}${s.ripeti || s.origine ? '<span class="rip" title="Si ripete ogni mese">↻ mensile</span>' : ""}</span>
+          <span class="importo">${euro(s.importo, g.valuta)}${mio}</span>
+          <span class="chi">${esc(nomeDi(g, s.pagatoDa))} ha pagato · ${giorno} · ${n === membriAttivi(g).length ? "tutti" : n + (n === 1 ? " persona" : " persone")}</span></button>`;
+      }
+    }
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+  el.querySelectorAll(".voce").forEach(b => b.onclick = () => {
+    const s = g.spese.find(x => x.id === b.dataset.id);
+    s.tipo === "rimborso" ? apriRimborso(s) : apriSpesa(s);
+  });
+}
+
+function barra(etichetta, valore, max, v) {
+  const pc = max ? Math.max(1.5, valore / max * 100) : 0;
+  return `<div class="barra-riga"><span>${etichetta}</span><span class="traccia"><span class="riempi" style="width:${pc}%;display:block"></span></span><span class="val">${euro(valore, v)}</span></div>`;
+}
+function disegnaStatistiche(g) {
+  const v = g.valuta;
+  const spese = speseVive(g).filter(s => s.tipo !== "rimborso");
+  const el = $("#sez-statistiche");
+  if (!spese.length) { el.innerHTML = `<div class="vuoto-spese"><p class="mano">Ancora niente da contare</p><p>Le statistiche compaiono dopo le prime spese.</p></div>`; return; }
+  const perCat = {};
+  for (const s of spese) perCat[s.categoria] = (perCat[s.categoria] || 0) + s.importo;
+  const cat = Object.entries(perCat).sort((a, b) => b[1] - a[1]);
+  const perMese = {};
+  for (const s of spese) { const k = s.data.slice(0, 7); perMese[k] = (perMese[k] || 0) + s.importo; }
+  const mesi = Object.keys(perMese).sort().slice(-6);
+  const maxMese = Math.max(...mesi.map(k => perMese[k]));
+  const { persone } = calcolaSaldi(g);
+  const maxP = Math.max(...Object.values(persone).map(x => Math.max(x.pagato, x.parte)), 1);
+  const media = mesi.length ? Math.round(mesi.reduce((a, k) => a + perMese[k], 0) / mesi.length) : 0;
+  el.innerHTML = `
+    <div class="foglio"><h2>Per categoria</h2><div class="barre">${cat.map(([k, val]) => barra(`${(CAT[k] || CAT.altro).e} ${esc((CAT[k] || CAT.altro).n)}`, val, cat[0][1], v)).join("")}</div></div>
+    <div class="foglio"><h2>Mese per mese <span class="azione" style="font-weight:400;font-size:.9rem">media ${euro(media, v)}</span></h2><div class="barre">${mesi.map(k => barra(esc(nomeMese(k)), perMese[k], maxMese, v)).join("")}</div></div>
+    <div class="foglio"><h2>Chi ha pagato e chi ha consumato</h2>
+      <div class="legenda"><span><i style="background:var(--inchiostro)"></i>ha pagato</span><span><i style="background:var(--margine)"></i>la sua parte</span></div>
+      <div class="confronto">${membriAttivi(g).map(m => { const x = persone[m.id]; return `
+        <div class="riga"><strong>${esc(m.nome)}</strong><div class="doppia">
+          <div class="barra-riga"><span class="sr">ha pagato</span><span class="traccia"><span class="riempi" style="width:${x.pagato / maxP * 100}%;display:block"></span></span><span class="val">${euro(x.pagato, v)}</span></div>
+          <div class="barra-riga"><span class="sr">la sua parte</span><span class="traccia"><span class="riempi parte" style="width:${x.parte / maxP * 100}%;display:block"></span></span><span class="val">${euro(x.parte, v)}</span></div>
+        </div></div>`; }).join("")}</div>
+    </div>`;
+  el.querySelectorAll(".confronto .barra-riga").forEach(r => r.style.gridTemplateColumns = "1fr auto");
+}
+
+/* ---------- avvisi ---------- */
+let timerAvviso;
+function avviso(testo, azione, fn) {
+  $("#avviso-testo").textContent = testo;
+  const b = $("#avviso-azione");
+  if (azione) { b.textContent = azione; b.classList.remove("nascosto"); b.onclick = () => { fn(); nascondiAvviso(); }; }
+  else b.classList.add("nascosto");
+  $("#avviso").classList.remove("nascosto");
+  clearTimeout(timerAvviso);
+  timerAvviso = setTimeout(nascondiAvviso, azione ? 7000 : 4000);
+}
+function nascondiAvviso() { $("#avviso").classList.add("nascosto"); }
+
+/* ---------- dialoghi: comportamento comune ---------- */
+$$("dialog").forEach(d => {
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  d.querySelectorAll("[data-chiudi]").forEach(b => b.onclick = () => d.close());
+});
+function apri(id) { const d = $(id); if (!d.open) d.showModal(); return d; }
+
+/* ---------- spesa ---------- */
+let bozza = null;
+function apriSpesa(s) {
+  const g = gruppo();
+  const membri = membriAttivi(g);
+  if (!s && membri.length < 2) { avviso("Aggiungi almeno un'altra persona al gruppo per dividere le spese."); apriGruppo(g); return; }
+  const io = stato.io[g.id];
+  bozza = s ? JSON.parse(JSON.stringify(s)) : {
+    id: uid(), tipo: "spesa", descr: "", importo: 0, pagatoDa: io && membri.some(m => m.id === io) ? io : membri[0].id, data: oggi(), categoria: "spesa",
+    divisione: { modo: "uguale", parti: Object.fromEntries(membri.map(m => [m.id, 1])) }, ripeti: false, nuova: true
+  };
+  if (s) bozza.categoriaScelta = true;
+  $("#ds-titolo").textContent = s ? "Modifica spesa" : "Nuova spesa";
+  $("#ds-importo").value = s ? scriviImporto(s.importo) : "";
+  $("#ds-descr").value = bozza.descr;
+  $("#ds-valuta").textContent = simbolo(g.valuta);
+  $("#ds-data").value = bozza.data;
+  $("#ds-ripeti").checked = !!bozza.ripeti;
+  $("#ds-ripeti").closest("label").classList.toggle("nascosto", !!bozza.origine);
+  const tutti = g.membri.filter(m => !m.eliminato || m.id === bozza.pagatoDa || bozza.divisione.parti[m.id] != null);
+  $("#ds-pagato").innerHTML = tutti.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join("");
+  $("#ds-pagato").value = bozza.pagatoDa;
+  $("#ds-categorie").innerHTML = CATEGORIE.map(([k, e, n]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${k === bozza.categoria}"><span aria-hidden="true">${e}</span>${n}</button>`).join("");
+  $("#ds-categorie").querySelectorAll(".chip").forEach(c => c.onclick = () => {
+    bozza.categoria = c.dataset.cat;
+    $("#ds-categorie").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
+  });
+  $("#ds-elimina").classList.toggle("nascosto", !s);
+  $("#ds-salva").textContent = s ? "Salva le modifiche" : "Salva spesa";
+  impostaModo(bozza.divisione.modo, true);
+  $("#ds-errore").textContent = "";
+  apri("#d-spesa");
+  if (!s) setTimeout(() => $("#ds-importo").focus(), 50);
+}
+function membriDivisione() {
+  const g = gruppo();
+  return g.membri.filter(m => !m.eliminato || bozza.divisione.parti[m.id] != null);
+}
+function impostaModo(modo, iniziale) {
+  const vecchio = bozza.divisione.modo;
+  const membri = membriDivisione();
+  if (!iniziale && modo !== vecchio) {
+    const inclusi = membri.filter(m => (bozza.divisione.parti[m.id] || 0) > 0);
+    const usa = inclusi.length ? inclusi : membri;
+    const tot = leggiImporto($("#ds-importo").value) || 0;
+    const p = {};
+    if (modo === "uguale" || modo === "quote") usa.forEach(m => p[m.id] = 1);
+    if (modo === "percentuali") { const d = dividiPerPesi(10000, Object.fromEntries(usa.map(m => [m.id, 1]))); usa.forEach(m => p[m.id] = d[m.id] / 100); }
+    if (modo === "esatti") { const d = dividiPerPesi(tot, Object.fromEntries(usa.map(m => [m.id, 1]))); usa.forEach(m => p[m.id] = d[m.id] || 0); }
+    bozza.divisione = { modo, parti: p };
+  }
+  $("#ds-modi").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === modo));
+  disegnaDivisione();
+}
+function disegnaDivisione() {
+  const membri = membriDivisione();
+  const d = bozza.divisione;
+  const box = $("#ds-divisione");
+  box.innerHTML = membri.map(m => {
+    const val = d.parti[m.id];
+    let ctrl = "", unita = "";
+    if (d.modo === "uguale") ctrl = `<input type="checkbox" data-m="${esc(m.id)}" ${val > 0 ? "checked" : ""} aria-label="Includi ${esc(m.nome)}">`;
+    else ctrl = `<span aria-hidden="true" style="width:22px"></span>`;
+    let campo = "";
+    if (d.modo === "quote") { campo = `<input class="num" type="text" inputmode="numeric" data-m="${esc(m.id)}" value="${val || 0}" aria-label="Quote di ${esc(m.nome)}">`; unita = ""; }
+    if (d.modo === "percentuali") { campo = `<span><input class="num" type="text" inputmode="decimal" data-m="${esc(m.id)}" value="${String(val || 0).replace(".", ",")}" aria-label="Percentuale di ${esc(m.nome)}"> <span class="unita">%</span></span>`; }
+    if (d.modo === "esatti") { campo = `<input class="num" type="text" inputmode="decimal" data-m="${esc(m.id)}" value="${val ? scriviImporto(val) : ""}" placeholder="0,00" aria-label="Importo di ${esc(m.nome)}">`; }
+    return `<div class="div-riga${val > 0 ? "" : " escluso"}" data-riga="${esc(m.id)}">${ctrl}<label class="nome" ${d.modo === "uguale" ? "" : ""}>${esc(m.nome)}</label>${campo || "<span></span>"}<span class="quota" data-q="${esc(m.id)}"></span></div>`;
+  }).join("") + `<div class="resto" id="ds-resto"></div>`;
+  box.querySelectorAll("input").forEach(inp => {
+    const ev = inp.type === "checkbox" ? "change" : "input";
+    inp.addEventListener(ev, () => {
+      const id = inp.dataset.m;
+      if (d.modo === "uguale") d.parti[id] = inp.checked ? 1 : 0;
+      else if (d.modo === "quote") d.parti[id] = Math.max(0, Math.round(parseFloat(inp.value.replace(",", ".")) || 0));
+      else if (d.modo === "percentuali") d.parti[id] = Math.max(0, parseFloat(inp.value.replace(",", ".")) || 0);
+      else if (d.modo === "esatti") { const c = leggiImporto(inp.value); d.parti[id] = isNaN(c) ? 0 : Math.max(0, c); }
+      aggiornaQuote();
+    });
+  });
+  box.querySelectorAll(".div-riga").forEach(r => {
+    if (d.modo !== "uguale") return;
+    r.querySelector("label").onclick = () => { const c = r.querySelector("input"); c.checked = !c.checked; c.dispatchEvent(new Event("change")); };
+  });
+  aggiornaQuote();
+}
+function aggiornaQuote() {
+  const g = gruppo();
+  const tot = leggiImporto($("#ds-importo").value);
+  const d = bozza.divisione;
+  const t = isNaN(tot) ? 0 : tot;
+  const q = d.modo === "esatti" ? d.parti : dividiPerPesi(t, d.parti);
+  $$("#ds-divisione [data-q]").forEach(el => {
+    const id = el.dataset.q;
+    el.textContent = q[id] > 0 ? euro(q[id], g.valuta) : "–";
+    el.closest(".div-riga").classList.toggle("escluso", !(d.parti[id] > 0));
+  });
+  const resto = $("#ds-resto");
+  resto.classList.remove("male");
+  const n = Object.values(d.parti).filter(v => v > 0).length;
+  if (d.modo === "uguale") resto.innerHTML = `<span>${n} ${n === 1 ? "persona" : "persone"}</span><span>${n ? euro(Math.floor(t / n), g.valuta) + " a testa" : ""}</span>`;
+  if (d.modo === "quote") { const W = Object.values(d.parti).reduce((a, b) => a + b, 0); resto.innerHTML = `<span>${W} quote in tutto</span><span>${W ? euro(Math.round(t / W), g.valuta) + " a quota" : ""}</span>`; }
+  if (d.modo === "percentuali") {
+    const s = Math.round(Object.values(d.parti).reduce((a, b) => a + b, 0) * 100) / 100;
+    resto.innerHTML = `<span>Totale ${String(s).replace(".", ",")}%</span><span>${s === 100 ? "✓" : s < 100 ? "mancano " + String(Math.round((100 - s) * 100) / 100).replace(".", ",") + "%" : "troppo: " + String(Math.round((s - 100) * 100) / 100).replace(".", ",") + "%"}</span>`;
+    if (s !== 100) resto.classList.add("male");
+  }
+  if (d.modo === "esatti") {
+    const s = Object.values(d.parti).reduce((a, b) => a + b, 0);
+    resto.innerHTML = `<span>Assegnati ${euro(s, g.valuta)} su ${euro(t, g.valuta)}</span><span>${s === t ? "✓" : s < t ? "mancano " + euro(t - s, g.valuta) : "troppo: " + euro(s - t, g.valuta)}</span>`;
+    if (s !== t) resto.classList.add("male");
+  }
+}
+$("#ds-modi").addEventListener("click", e => { const b = e.target.closest("button[data-modo]"); if (b) impostaModo(b.dataset.modo); });
+$("#ds-importo").addEventListener("input", () => { $("#ds-errore").textContent = ""; aggiornaQuote(); });
+$("#ds-importo").addEventListener("blur", () => { const c = leggiImporto($("#ds-importo").value); if (!isNaN(c) && c > 0) { $("#ds-importo").value = scriviImporto(c); aggiornaQuote(); } });
+$("#ds-descr").addEventListener("input", () => {
+  // suggerisce la categoria dalle parole più comuni
+  const t = $("#ds-descr").value.toLowerCase();
+  const regole = [["affitto", /affitto|canone|condominio/], ["bollette", /luce|gas|acqua|bolletta|enel|tari|rifiuti|riscaldamento/], ["internet", /internet|wifi|fibra|telefono|netflix|spotify|abbonamento/],
+    ["spesa", /spesa|supermercato|conad|coop|esselunga|lidl|eurospin|carrefour|alimentari|mercato/], ["cibo", /pizza|ristorante|cena|pranzo|bar|aperitivo|sushi|kebab|colazione/],
+    ["trasporti", /benzina|treno|autostrada|parcheggio|taxi|biglietto|carburante|diesel/], ["casa", /detersivo|pulizie|carta igienica|scottex|lampadina|ikea/],
+    ["viaggio", /hotel|airbnb|volo|ostello|b&b|campeggio/], ["svago", /cinema|concerto|museo|regalo|festa|serata/]];
+  for (const [k, r] of regole) if (r.test(t)) {
+    if (bozza && bozza.categoria !== k && !bozza.categoriaScelta) {
+      bozza.categoria = k;
+      $("#ds-categorie").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.cat === k));
+    }
+    break;
+  }
+});
+$("#ds-categorie").addEventListener("click", () => { if (bozza) bozza.categoriaScelta = true; });
+$("#f-spesa").addEventListener("submit", e => {
+  e.preventDefault();
+  const g = gruppo();
+  const err = $("#ds-errore");
+  const tot = leggiImporto($("#ds-importo").value);
+  if (isNaN(tot) || tot <= 0) { err.textContent = "Scrivi quanto è costato, per esempio 24,90."; $("#ds-importo").focus(); return; }
+  if (tot > 100000000) { err.textContent = "L'importo è troppo grande."; return; }
+  const d = bozza.divisione;
+  const parti = Object.fromEntries(Object.entries(d.parti).filter(([, v]) => v > 0));
+  if (!Object.keys(parti).length) { err.textContent = "Scegli almeno una persona tra cui dividere la spesa."; return; }
+  if (d.modo === "esatti" && Object.values(parti).reduce((a, b) => a + b, 0) !== tot) { err.textContent = "Gli importi delle persone devono dare il totale della spesa."; return; }
+  if (d.modo === "percentuali" && Math.round(Object.values(parti).reduce((a, b) => a + b, 0) * 100) !== 10000) { err.textContent = "Le percentuali devono fare 100%."; return; }
+  const s = {
+    id: bozza.id, tipo: "spesa", descr: $("#ds-descr").value.trim(), importo: tot, pagatoDa: $("#ds-pagato").value,
+    data: $("#ds-data").value || oggi(), categoria: bozza.categoria, divisione: { modo: d.modo, parti },
+    ripeti: $("#ds-ripeti").checked && !bozza.origine, origine: bozza.origine, creato: bozza.creato || Date.now(), modificato: Date.now()
+  };
+  const i = g.spese.findIndex(x => x.id === s.id);
+  if (i >= 0) g.spese[i] = s; else g.spese.push(s);
+  const nuove = generaRicorrenti(g);
+  salva(); $("#d-spesa").close(); mostra();
+  avviso(i >= 0 ? "Spesa aggiornata." : (nuove ? `Spesa salvata, più ${nuove} ${nuove === 1 ? "mese passato" : "mesi passati"}.` : "Spesa salvata."));
+});
+$("#ds-elimina").onclick = () => { $("#d-spesa").close(); elimina(bozza.id); };
+function elimina(id) {
+  const g = gruppo();
+  const s = g.spese.find(x => x.id === id);
+  if (!s) return;
+  const copia = JSON.parse(JSON.stringify(s));
+  // chi elimina una spesa ricorrente non vuole che torni il mese dopo
+  const i = g.spese.indexOf(s);
+  g.spese[i] = { id: s.id, eliminato: true, modificato: Date.now() };
+  salva(); mostra();
+  avviso(copia.tipo === "rimborso" ? "Pagamento eliminato." : "Spesa eliminata.", "Annulla", () => {
+    const j = g.spese.findIndex(x => x.id === id);
+    copia.modificato = Date.now();
+    g.spese[j] = copia; salva(); mostra();
+  });
+}
+
+/* ---------- pagamento (rimborso) ---------- */
+let rimborsoAperto = null;
+function apriRimborso(s, pref) {
+  const g = gruppo();
+  const membri = membriAttivi(g);
+  if (membri.length < 2) { avviso("Servono almeno due persone nel gruppo."); return; }
+  rimborsoAperto = { s, pref };
+  const opz = g.membri.filter(m => !m.eliminato || (s && (s.pagatoDa === m.id || s.divisione.parti[m.id]))).map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join("");
+  $("#dr-da").innerHTML = opz; $("#dr-a").innerHTML = opz;
+  $("#dr-valuta").textContent = simbolo(g.valuta);
+  if (s) {
+    $("#dr-titolo").textContent = "Modifica pagamento";
+    $("#dr-da").value = s.pagatoDa; $("#dr-a").value = Object.keys(s.divisione.parti)[0];
+    $("#dr-importo").value = scriviImporto(s.importo); $("#dr-data").value = s.data;
+  } else {
+    $("#dr-titolo").textContent = "Registra un pagamento";
+    const io = stato.io[g.id];
+    $("#dr-da").value = pref ? pref.da : (io && membri.some(m => m.id === io) ? io : membri[0].id);
+    $("#dr-a").value = pref ? pref.a : (membri.find(m => m.id !== $("#dr-da").value) || membri[1]).id;
+    $("#dr-importo").value = pref ? scriviImporto(pref.importo) : "";
+    $("#dr-data").value = oggi();
+  }
+  $("#dr-elimina").classList.toggle("nascosto", !s);
+  $("#dr-errore").textContent = "";
+  apri("#d-rimborso");
+}
+$("#f-rimborso").addEventListener("submit", e => {
+  e.preventDefault();
+  const g = gruppo();
+  const { s, pref } = rimborsoAperto;
+  const da = $("#dr-da").value, a = $("#dr-a").value;
+  const imp = leggiImporto($("#dr-importo").value);
+  if (da === a) { $("#dr-errore").textContent = "Chi dà e chi riceve devono essere persone diverse."; return; }
+  if (isNaN(imp) || imp <= 0) { $("#dr-errore").textContent = "Scrivi l'importo, per esempio 15,00."; return; }
+  const nuovo = { id: s ? s.id : uid(), tipo: "rimborso", descr: "", importo: imp, pagatoDa: da, data: $("#dr-data").value || oggi(), categoria: "altro",
+    divisione: { modo: "esatti", parti: { [a]: imp } }, creato: s ? s.creato : Date.now(), modificato: Date.now() };
+  $("#d-rimborso").close();
+  const registra = () => {
+    const i = g.spese.findIndex(x => x.id === nuovo.id);
+    if (i >= 0) g.spese[i] = nuovo; else g.spese.push(nuovo);
+    salva(); mostra();
+    avviso(`Segnato: ${nomeDi(g, da)} ha dato ${euro(imp, g.valuta)} a ${nomeDi(g, a)}.`, "Annulla", () => { nuovo.eliminato = true; const j = g.spese.findIndex(x => x.id === nuovo.id); g.spese[j] = { id: nuovo.id, eliminato: true, modificato: Date.now() }; salva(); mostra(); });
+  };
+  // la riga del post-it viene barrata a penna prima di sparire
+  if (pref && pref.riga && pref.riga.isConnected && imp === pref.pieno && pref.da === da && pref.a === a && !riduciMoto) {
+    pref.riga.classList.add("barrando"); setTimeout(registra, 650);
+  } else registra();
+});
+$("#dr-elimina").onclick = () => { $("#d-rimborso").close(); elimina(rimborsoAperto.s.id); };
+
+/* ---------- gruppo ---------- */
+let gruppoBozza = null;
+function apriGruppo(g) {
+  const nuovo = !g;
+  gruppoBozza = nuovo
+    ? { id: uid(), nome: "", emoji: "🏠", valuta: "EUR", membri: [{ id: uid(), nome: "", modificato: Date.now() }, { id: uid(), nome: "", modificato: Date.now() }], spese: [], nuovo: true }
+    : JSON.parse(JSON.stringify(g));
+  $("#dg-titolo").textContent = nuovo ? "Nuovo gruppo" : "Modifica il gruppo";
+  $("#dg-salva").textContent = nuovo ? "Crea il gruppo" : "Salva";
+  $("#dg-nome").value = gruppoBozza.nome;
+  $("#dg-valuta").value = gruppoBozza.valuta;
+  $("#dg-emoji").innerHTML = EMOJI_GRUPPI.map(e => `<button type="button" aria-pressed="${e === gruppoBozza.emoji}" aria-label="Simbolo ${e}">${e}</button>`).join("");
+  $("#dg-emoji").querySelectorAll("button").forEach(b => b.onclick = () => {
+    gruppoBozza.emoji = b.textContent;
+    $("#dg-emoji").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  });
+  disegnaMembriEd();
+  $("#dg-errore").textContent = "";
+  apri("#d-gruppo");
+  if (nuovo) setTimeout(() => $("#dg-nome").focus(), 50);
+}
+function usato(g, id) { return (g.spese || []).some(s => !s.eliminato && (s.pagatoDa === id || (s.divisione && s.divisione.parti[id] > 0))); }
+function disegnaMembriEd() {
+  const g = gruppoBozza;
+  const vivi = g.membri.filter(m => !m.eliminato);
+  $("#dg-membri").innerHTML = vivi.map((m, i) => {
+    const bloccato = usato(g, m.id);
+    return `<div class="riga"><input type="text" maxlength="30" data-m="${esc(m.id)}" value="${esc(m.nome)}" placeholder="${i === 0 ? "Il tuo nome" : "Nome"}" aria-label="Nome della persona ${i + 1}">
+      <button type="button" class="togli" data-togli="${esc(m.id)}" ${bloccato ? "disabled title=\"Ha già delle spese\"" : ""} aria-label="Togli ${esc(m.nome || "questa persona")}">×</button></div>`;
+  }).join("");
+  $("#dg-membri").querySelectorAll("input").forEach(inp => inp.oninput = () => {
+    const m = g.membri.find(x => x.id === inp.dataset.m); m.nome = inp.value; m.modificato = Date.now(); aggiornaSceltaIo();
+  });
+  $("#dg-membri").querySelectorAll("[data-togli]").forEach(b => b.onclick = () => {
+    const m = g.membri.find(x => x.id === b.dataset.togli);
+    if (g.nuovo || !(stato.gruppi[g.id] || { membri: [] }).membri.some(x => x.id === m.id)) g.membri.splice(g.membri.indexOf(m), 1);
+    else { m.eliminato = true; m.modificato = Date.now(); }
+    disegnaMembriEd();
+  });
+  aggiornaSceltaIo();
+}
+function aggiornaSceltaIo() {
+  const g = gruppoBozza;
+  const sel = $("#dg-io");
+  const prima = sel.value || stato.io[g.id] || (g.nuovo ? (g.membri[0] && g.membri[0].id) : "");
+  sel.innerHTML = `<option value="">Preferisco non dirlo</option>` + g.membri.filter(m => !m.eliminato && m.nome.trim()).map(m => `<option value="${esc(m.id)}">${esc(m.nome.trim())}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === prima) ? prima : "";
+}
+$("#dg-aggiungi").onclick = () => {
+  gruppoBozza.membri.push({ id: uid(), nome: "", modificato: Date.now() });
+  disegnaMembriEd();
+  const inp = $$("#dg-membri input"); inp[inp.length - 1].focus();
+};
+$("#f-gruppo").addEventListener("submit", e => {
+  e.preventDefault();
+  const g = gruppoBozza;
+  const err = $("#dg-errore");
+  g.nome = $("#dg-nome").value.trim();
+  if (!g.nome) { err.textContent = "Dai un nome al gruppo, per esempio \"Casa\"."; $("#dg-nome").focus(); return; }
+  // le righe lasciate vuote si tolgono da sole
+  g.membri = g.membri.filter(m => m.eliminato || m.nome.trim() || usato(g, m.id));
+  g.membri.forEach(m => { m.nome = m.nome.trim() || "Senza nome"; });
+  const vivi = g.membri.filter(m => !m.eliminato);
+  if (vivi.length < 2) { err.textContent = "Servono almeno due persone per dividere le spese."; disegnaMembriEd(); return; }
+  const nomi = vivi.map(m => m.nome.toLowerCase());
+  if (new Set(nomi).size !== nomi.length) { err.textContent = "Due persone hanno lo stesso nome: aggiungi un'iniziale per distinguerle."; return; }
+  g.valuta = $("#dg-valuta").value;
+  g.modificato = Date.now();
+  const io = $("#dg-io").value;
+  delete g.nuovo;
+  stato.gruppi[g.id] = g;
+  if (!stato.ordine.includes(g.id)) stato.ordine.unshift(g.id);
+  stato.attivo = g.id;
+  if (io) stato.io[g.id] = io; else delete stato.io[g.id];
+  salva(); $("#d-gruppo").close(); mostra();
+});
+
+/* ---------- elenco gruppi ---------- */
+function apriGruppi() {
+  $("#elenco-gruppi").innerHTML = stato.ordine.map(id => {
+    const g = stato.gruppi[id];
+    const { totale } = calcolaSaldi(g);
+    return `<button type="button" data-g="${esc(id)}" aria-current="${id === stato.attivo}"><span class="em">${esc(g.emoji)}</span><span class="info"><strong>${esc(g.nome)}</strong><small>${membriAttivi(g).length} persone · ${euro(totale, g.valuta)} spesi</small></span></button>`;
+  }).join("");
+  $("#elenco-gruppi").querySelectorAll("button").forEach(b => b.onclick = () => { stato.attivo = b.dataset.g; salva(); $("#d-gruppi").close(); filtro = ""; $("#cerca").value = ""; mostra(); });
+  apri("#d-gruppi");
+}
+$("#btn-gruppi").onclick = apriGruppi;
+$("#dgr-nuovo").onclick = () => { $("#d-gruppi").close(); apriGruppo(); };
+
+/* ---------- menu ---------- */
+$("#btn-menu").onclick = () => apri("#d-menu");
+$("#m-modifica").onclick = () => { $("#d-menu").close(); apriGruppo(gruppo()); };
+$("#m-rimborso").onclick = () => { $("#d-menu").close(); apriRimborso(); };
+$("#m-riepilogo").onclick = async () => { $("#d-menu").close(); await copia(riepilogo(gruppo()), "Riepilogo copiato: incollalo nella chat."); };
+$("#m-stampa").onclick = () => { $("#d-menu").close(); setTimeout(() => print(), 150); };
+$("#m-csv").onclick = () => {
+  $("#d-menu").close();
+  const g = gruppo();
+  const persone = g.membri;
+  const c = v => `"${String(v).replace(/"/g, '""')}"`;
+  const num = cent => (cent / 100).toFixed(2).replace(".", ",");
+  const righe = [["Data", "Descrizione", "Categoria", "Tipo", "Importo", "Pagato da", ...persone.map(m => "Parte di " + m.nome)].map(c).join(";")];
+  for (const s of speseVive(g).sort((a, b) => a.data.localeCompare(b.data))) {
+    const q = quote(s);
+    righe.push([s.data, s.tipo === "rimborso" ? "Pagamento a " + nomeDi(g, Object.keys(s.divisione.parti)[0]) : s.descr, s.tipo === "rimborso" ? "" : (CAT[s.categoria] || CAT.altro).n,
+      s.tipo === "rimborso" ? "Pagamento" : "Spesa", num(s.importo), nomeDi(g, s.pagatoDa), ...persone.map(m => q[m.id] ? num(q[m.id]) : "")].map(c).join(";"));
+  }
+  scarica("﻿" + righe.join("\r\n"), `conti-${nomeFile(g.nome)}.csv`, "text/csv;charset=utf-8");
+};
+$("#m-backup").onclick = () => {
+  $("#d-menu").close();
+  const dati = { app: "conti-di-casa", versione: 1, salvato: new Date().toISOString(), gruppi: stato.ordine.map(id => impacchetta(stato.gruppi[id])) };
+  scarica(JSON.stringify(dati), `conti-di-casa-copia-${oggi()}.json`, "application/json");
+};
+$("#m-import").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  $("#d-menu").close();
+  if (!f) return;
+  try {
+    const dati = JSON.parse(await f.text());
+    if (dati.app !== "conti-di-casa" || !Array.isArray(dati.gruppi)) throw new Error("formato");
+    let n = 0;
+    for (const o of dati.gruppi) {
+      const arr = spacchetta(o);
+      if (stato.gruppi[arr.id]) unisci(stato.gruppi[arr.id], arr);
+      else { stato.gruppi[arr.id] = arr; stato.ordine.push(arr.id); }
+      generaRicorrenti(stato.gruppi[arr.id]); n++;
+    }
+    if (!stato.attivo) stato.attivo = stato.ordine[0];
+    salva(); mostra();
+    avviso(`Copia ripristinata: ${n} ${n === 1 ? "gruppo" : "gruppi"}.`);
+  } catch (err) { avviso("Questo file non è una copia di Conti di Casa."); }
+};
+$("#m-elimina").onclick = () => {
+  const g = gruppo();
+  $("#d-menu").close();
+  if (!confirm(`Eliminare "${g.nome}" da questo dispositivo?\n\nGli altri del gruppo non perdono niente. Se vuoi tenerne una copia, prima usa "Salva una copia di sicurezza".`)) return;
+  delete stato.gruppi[g.id]; delete stato.io[g.id];
+  stato.ordine = stato.ordine.filter(x => x !== g.id);
+  stato.attivo = stato.ordine[0] || null;
+  salva(); mostra();
+};
+function nomeFile(t) { return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "gruppo"; }
+function scarica(testo, nome, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([testo], { type: tipo }));
+  a.download = nome; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copia(testo, messaggio) {
+  try { await navigator.clipboard.writeText(testo); avviso(messaggio); }
+  catch (e) {
+    const t = document.createElement("textarea"); t.value = testo; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); avviso(messaggio); } catch (e2) { avviso("Non riesco a copiare: tieni premuto sul testo e copialo a mano."); }
+    t.remove();
+  }
+}
+
+/* ---------- condividi ---------- */
+let linkAttuale = "";
+$("#btn-condividi").onclick = async () => {
+  const g = gruppo();
+  linkAttuale = await creaLink(g);
+  $("#dc-link").value = linkAttuale;
+  const kb = linkAttuale.length / 1024;
+  $("#dc-peso").textContent = `${speseVive(g).length} voci dentro il link (${kb < 1 ? "meno di 1" : Math.round(kb)} kB).` + (kb > 60 ? " È lungo: se la chat lo taglia, usa \"Salva una copia di sicurezza\" e manda il file." : "");
+  const testo = riepilogo(g);
+  $("#dc-testo").textContent = testo;
+  $("#dc-wa").href = "https://wa.me/?text=" + encodeURIComponent(`${g.emoji} Conti di "${g.nome}": apri il link per vedere e aggiungere le spese\n${linkAttuale}`);
+  $("#dc-share").classList.toggle("nascosto", !navigator.share);
+  apri("#d-condividi");
+};
+$("#dc-copia").onclick = () => copia(linkAttuale, "Link copiato. Incollalo nella chat del gruppo.");
+$("#dc-copia-testo").onclick = () => copia($("#dc-testo").textContent, "Riepilogo copiato.");
+$("#dc-share").onclick = async () => {
+  const g = gruppo();
+  try { await navigator.share({ title: `Conti di ${g.nome}`, text: `${g.emoji} Conti di "${g.nome}": apri il link per vedere e aggiungere le spese`, url: linkAttuale }); } catch (e) {}
+};
+$("#dc-link").onfocus = e => e.target.select();
+
+/* ---------- link ricevuto ---------- */
+async function controllaLink() {
+  const m = location.hash.match(/^#conti=(.+)$/);
+  if (!m) return;
+  let arr;
+  try { arr = await leggiLink(m[1]); }
+  catch (e) { history.replaceState(null, "", location.pathname); avviso("Il link non è completo: chiedi di rimandarlo."); return; }
+  const esiste = stato.gruppi[arr.id];
+  const vive = arr.spese.filter(s => !s.eliminato).length;
+  let testo;
+  if (esiste) {
+    const prova = JSON.parse(JSON.stringify(esiste));
+    const c = unisci(prova, arr);
+    testo = c.nuove || c.aggiornate
+      ? `Aggiornamento per "${esc(arr.nome)}": ${c.nuove} ${c.nuove === 1 ? "voce nuova" : "voci nuove"}${c.aggiornate ? ` e ${c.aggiornate} ${c.aggiornate === 1 ? "modificata" : "modificate"}` : ""}. Le tue spese restano: vengono solo unite.`
+      : `Hai già tutto quello che c'è in questo link per "${esc(arr.nome)}".`;
+  } else {
+    testo = `<strong>${esc(arr.emoji)} ${esc(arr.nome)}</strong>: ${arr.membri.filter(m => !m.eliminato).length} persone e ${vive} ${vive === 1 ? "voce" : "voci"}. Si salvano solo su questo dispositivo.`;
+  }
+  $("#dx-testo").innerHTML = testo;
+  const sel = $("#dx-io");
+  sel.innerHTML = `<option value="">Preferisco non dirlo</option>` + arr.membri.filter(m => !m.eliminato).map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join("");
+  sel.value = stato.io[arr.id] || "";
+  $("#dx-io-campo").classList.toggle("nascosto", !!stato.io[arr.id]);
+  $("#dx-si").textContent = esiste ? "Unisci" : "Apri i conti";
+  const d = apri("#d-ricevuto");
+  const pulisci = () => history.replaceState(null, "", location.pathname);
+  $("#dx-no").onclick = () => { d.close(); pulisci(); mostra(); };
+  $("#dx-si").onclick = () => {
+    if (esiste) unisci(esiste, arr);
+    else { stato.gruppi[arr.id] = arr; stato.ordine.unshift(arr.id); }
+    generaRicorrenti(stato.gruppi[arr.id]);
+    if (sel.value) stato.io[arr.id] = sel.value;
+    stato.attivo = arr.id;
+    salva(); d.close(); pulisci(); mostra();
+    avviso(esiste ? "Conti uniti." : "Conti aperti. D'ora in poi li trovi qui.");
+  };
+}
+window.addEventListener("hashchange", controllaLink);
+
+/* ---------- varie ---------- */
+$("#sel-io").onchange = e => { const g = gruppo(); if (e.target.value) stato.io[g.id] = e.target.value; else delete stato.io[g.id]; salva(); mostra(); };
+$("#cerca").oninput = e => { filtro = e.target.value; disegnaSpese(gruppo()); };
+$("#btn-aggiungi").onclick = () => apriSpesa();
+$("#btn-aggiungi-desk").onclick = () => apriSpesa();
+$("#bv-crea").onclick = () => apriGruppo();
+$$(".schede button").forEach(b => b.onclick = () => {
+  scheda = b.dataset.scheda;
+  $$(".schede button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#colonne").dataset.scheda = scheda;
+  if (scheda !== "saldi") { destra = scheda; $("#colonne").dataset.destra = destra; sincronizzaDestra(); }
+  scrollTo({ top: 0 });
+});
+$$(".schede-desktop button").forEach(b => b.onclick = () => { destra = b.dataset.destra; $("#colonne").dataset.destra = destra; sincronizzaDestra(); });
+function sincronizzaDestra() { $$(".schede-desktop button").forEach(x => x.setAttribute("aria-pressed", x.dataset.destra === destra)); }
+
+/* Esempio: un gruppo finto per vedere come funziona, eliminabile */
+$("#bv-prova").onclick = () => {
+  const m = ["Luca", "Marta", "Giulia"].map(n => ({ id: uid(), nome: n, modificato: Date.now() }));
+  const [L, M, G] = m.map(x => x.id);
+  const g = { id: uid(), nome: "Esempio – Casa", emoji: "🏡", valuta: "EUR", modificato: Date.now(), membri: m, spese: [] };
+  const d = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  const tutti = { [L]: 1, [M]: 1, [G]: 1 };
+  const agg = (descr, importo, chi, giorni, cat, divisione) => g.spese.push({ id: uid(), tipo: "spesa", descr, importo, pagatoDa: chi, data: d(giorni), categoria: cat, divisione: divisione || { modo: "uguale", parti: { ...tutti } }, creato: Date.now() - giorni * 1000, modificato: Date.now() });
+  agg("Spesa al supermercato", 8740, L, 1, "spesa");
+  agg("Bolletta della luce", 11260, G, 4, "bollette");
+  agg("Pizza del venerdì", 4200, M, 6, "cibo", { modo: "esatti", parti: { [L]: 1500, [M]: 1400, [G]: 1300 } });
+  agg("Internet", 2790, L, 9, "internet");
+  agg("Detersivi e carta", 2315, M, 12, "casa", { modo: "uguale", parti: { [L]: 1, [M]: 1 } });
+  agg("Affitto (stanza grande pesa di più)", 135000, G, 20, "affitto", { modo: "quote", parti: { [L]: 2, [M]: 1, [G]: 1 } });
+  g.spese.push({ id: uid(), tipo: "rimborso", descr: "", importo: 30000, pagatoDa: L, data: d(2), categoria: "altro", divisione: { modo: "esatti", parti: { [G]: 30000 } }, creato: Date.now(), modificato: Date.now() });
+  stato.gruppi[g.id] = g; stato.ordine.unshift(g.id); stato.attivo = g.id; stato.io[g.id] = M;
+  salva(); mostra();
+  avviso("Questo è un gruppo di esempio: provalo pure, poi eliminalo dal menu ⋮.");
+};
+
+/* ---------- avvio ---------- */
+carica();
+for (const id of stato.ordine) generaRicorrenti(stato.gruppi[id]);
+salva();
+mostra();
+controllaLink();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+/* per i test automatici */
+window.__conti = { stato: () => stato, calcolaSaldi, mettiInPari, dividiPerPesi, leggiImporto, creaLink, leggiLink, unisci, quote, generaRicorrenti, aggiungiMesi };
+</script>
+</body>
+</html>
